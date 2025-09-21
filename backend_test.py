@@ -277,14 +277,14 @@ class IntelliSprayAPITester:
 
         # Test Hindi chat session
         success, response = self.make_request('POST', 'chat/start',
-                                            {"farmer_id": f"{self.farmer_id}_hindi", "language": "hindi"})
+                                            params={"farmer_id": f"{self.farmer_id}_hindi", "language": "hindi"})
         
         if success:
             hindi_session_id = response.get('session_id')
             
             # Send Hindi message
             success, response = self.make_request('POST', 'chat/send',
-                                                {"session_id": hindi_session_id, "message_text": "फसल की देखभाल कैसे करें?"})
+                                                params={"session_id": hindi_session_id, "message_text": "फसल की देखभाल कैसे करें?"})
             
             self.log_test("Hindi Chat Message", success and bool(response.get('text')),
                         f"Response generated for Hindi query")
