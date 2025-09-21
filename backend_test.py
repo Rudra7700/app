@@ -31,9 +31,14 @@ class IntelliSprayAPITester:
             if method == 'GET':
                 response = requests.get(url, headers=headers, params=params, timeout=30)
             elif method == 'POST':
-                response = requests.post(url, json=data, headers=headers, timeout=30)
+                if params:
+                    # For endpoints that expect query parameters
+                    response = requests.post(url, headers=headers, params=params, timeout=30)
+                else:
+                    # For endpoints that expect JSON body
+                    response = requests.post(url, json=data, headers=headers, timeout=30)
             
-            return response.status_code == 200, response.json() if response.status_code == 200 else {"error": response.text, "status_code": response.status_code}
+            return response.status_code in [200, 201], response.json() if response.status_code in [200, 201] else {"error": response.text, "status_code": response.status_code}
         except Exception as e:
             return False, {"error": str(e)}
 
