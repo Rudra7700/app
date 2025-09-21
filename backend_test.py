@@ -121,13 +121,8 @@ class IntelliSprayAPITester:
             self.log_test("Spray Safety Check", False, f"Error: {response.get('error')}")
 
         # Test drone command safety
-        drone_data = {
-            "drone_id": "test_drone_001",
-            "command": "takeoff",
-            "parameters": {"altitude": 50}
-        }
-        
-        success, response = self.make_request('POST', 'drone/command', drone_data)
+        success, response = self.make_request('POST', 'drone/command', 
+                                            params={"drone_id": "test_drone_001", "command": "takeoff"})
         
         if success:
             has_safety_check = 'safety_check' in response
