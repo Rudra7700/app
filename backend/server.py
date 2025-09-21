@@ -316,6 +316,11 @@ async def get_chat_history(session_id: str):
         {"session_id": session_id}
     ).sort("timestamp", 1).to_list(length=100)
     
+    # Clean up MongoDB ObjectId from messages
+    for message in messages:
+        if "_id" in message:
+            del message["_id"]
+    
     return {"messages": messages}
 
 @api_router.post("/farm/context")
