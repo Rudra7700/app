@@ -82,20 +82,20 @@ class WeatherData(BaseModel):
     wind_direction: str
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# Intent Classification System
+# Intent Classification System with improved keyword matching
 FARMING_INTENTS = {
-    "scan_crop": ["scan", "check", "examine", "inspect", "disease", "health"],
-    "request_spray": ["spray", "treatment", "pesticide", "apply", "control"],
-    "plan_mission": ["plan", "mission", "flight", "map", "survey"],
-    "book_drone": ["book", "schedule", "reserve", "drone"],
-    "list_crop_sale": ["sell", "market", "list", "price", "mandi"],
-    "show_mandi_price": ["price", "rate", "cost", "mandi", "market"],
-    "buy_pesticide": ["buy", "purchase", "order", "pesticide", "chemical"],
-    "dose_calculator": ["dose", "calculate", "amount", "quantity", "how much"],
-    "check_logs": ["log", "history", "record", "past", "previous"],
-    "ask_expert": ["expert", "help", "advice", "consultant", "guidance"],
-    "weather_check": ["weather", "temperature", "wind", "humidity", "conditions"],
-    "safety_check": ["safe", "safety", "danger", "risk", "hazard"]
+    "scan_crop": ["scan", "check crop", "examine", "inspect", "disease", "health", "स्कैन", "जांच", "फसल"],
+    "request_spray": ["spray", "treatment", "pesticide apply", "control pest", "छिड़काव", "स्प्रे"],
+    "plan_mission": ["plan", "mission", "flight", "map field", "survey", "योजना", "मिशन"],
+    "book_drone": ["book drone", "schedule", "reserve", "ड्रोन बुक"],
+    "show_mandi_price": ["mandi price", "market price", "rate", "cost", "what price", "मंडी भाव", "कीमत"],
+    "list_crop_sale": ["sell crop", "list for sale", "crop market", "बेचना", "बिक्री"],
+    "buy_pesticide": ["buy", "purchase", "order pesticide", "chemical", "खरीदना", "कीटनाशक"],
+    "dose_calculator": ["dose", "calculate", "how much pesticide", "quantity", "मात्रा", "कितना"],
+    "check_logs": ["log", "history", "record", "past", "previous", "इतिहास"],
+    "ask_expert": ["expert", "help", "advice", "consultant", "guidance", "सलाह", "मदद"],
+    "weather_check": ["weather", "temperature", "wind", "humidity", "conditions", "मौसम"],
+    "safety_check": ["safe", "safety", "danger", "risk", "hazard", "सुरक्षा"]
 }
 
 # Safety checks for farming operations
