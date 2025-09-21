@@ -323,11 +323,8 @@ class IntelliSprayAPITester:
         self.log_test("Invalid Session ID", expected_error, "Correctly handled invalid session")
         
         # Test invalid drone command
-        invalid_drone_data = {
-            "drone_id": "",
-            "command": "invalid_command"
-        }
-        success, response = self.make_request('POST', 'drone/command', invalid_drone_data)
+        success, response = self.make_request('POST', 'drone/command', 
+                                            params={"drone_id": "", "command": "invalid_command"})
         # Either validation error or safety check failure is acceptable
         handles_error = not success or 'error' in response or 'Safety check failed' in str(response)
         self.log_test("Invalid Drone Command", handles_error, "Error handling working")
