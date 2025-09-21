@@ -343,7 +343,14 @@ async def get_farm_context(farmer_id: str):
         default_context = FarmContext(farmer_id=farmer_id)
         context_dict = default_context.dict()
         await db.farm_contexts.insert_one(context_dict)
+        # Remove MongoDB ObjectId from response
+        if "_id" in context_dict:
+            del context_dict["_id"]
         return context_dict
+    
+    # Remove MongoDB ObjectId from response
+    if "_id" in context:
+        del context["_id"]
     return context
 
 # Simulated IoT/Drone endpoints
