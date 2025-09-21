@@ -1,51 +1,105 @@
-import { useEffect } from "react";
-import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import './App.css';
+import VoiceAssistant from './components/VoiceAssistant';
+import Dashboard from './components/Dashboard';
+import Landing from './components/Landing';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+function App() {
+  const [isListening, setIsListening] = useState(false);
+  const [wakeWordDetected, setWakeWordDetected] = useState(false);
+  const recognitionRef = useRef(null);
+
+  // Wake word detection setup
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = true;
+      recognitionRef.current.interimResults = true;
+      recognitionRef.current.lang = 'en-US';
+
+      recognitionRef.current.onresult = (event) => {
+        const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase();
+        
+        // Wake word detection ("hey intelli" or Hindi equivalent)
+        if (transcript.includes('hey intelli') || transcript.includes('इंटेली') || transcript.includes('intelli')) {
+          setWakeWordDetected(true);
+          setIsListening(false);
+          
+          // Auto-reset wake word after 30 seconds
+          setTimeout(() => setWakeWordDetected(false), 30000);
+        }
+      };
+
+      recognitionRef.current.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+      };
+    }
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
+  }, []);
+
+  // Start/stop wake word listening
+  const toggleWakeWordListening = () => {
+    if (!recognitionRef.current) return;
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
   return (
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<Landing />} />
+          <Route 
+            path="/voice" 
+            element={
+              <VoiceAssistant 
+                wakeWordDetected={wakeWordDetected}
+                setWakeWordDetected={setWakeWordDetected}
+              />
+            } 
+          />
+          <Route 
+            path="/dashboard" 
+            element={
+              <Dashboard 
+                wakeWordDetected={wakeWordDetected}
+                setWakeWordDetected={setWakeWordDetected}
+              />
+            } 
+          />
         </Routes>
+        
+        {/* Global wake word control */}
+        <div className="wake-word-control">
+          <button
+            onClick={toggleWakeWordListening}
+            className={`wake-btn ${isListening ? 'listening' : ''}`}
+            title="Toggle wake word detection"
+          >
+            {isListening ? '🎙️ Listening...' : '🔇 Start Listening'}
+          </button>
+          
+          {wakeWordDetected && (
+            <div className="wake-word-indicator">
+              🟢 Wake word detected! Voice assistant ready
+            </div>
+          )}
+        </div>
       </BrowserRouter>
     </div>
   );
