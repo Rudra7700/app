@@ -147,18 +147,55 @@ async def get_simulated_weather() -> Dict:
     }
 
 async def classify_intent(text: str) -> tuple[str, float]:
-    """Simple intent classification based on keywords"""
+    """Improved intent classification with phrase matching and priority"""
     text_lower = text.lower()
     best_intent = "general_query"
     best_score = 0.0
     
+    # Priority order for overlapping keywords
+    intent_priority = [
+        "show_mandi_price",  # Higher priority for price queries
+        "list_crop_sale", 
+        "scan_crop",
+        "request_spray",
+        "plan_mission",
+        "book_drone",
+        "buy_pesticide",
+        "dose_calculator",
+        "weather_check",
+        "safety_check",
+        "check_logs",
+        "ask_expert"
+    ]
+    
+    intent_scores = {}
+    
+    # Calculate scores for all intents
     for intent, keywords in FARMING_INTENTS.items():
-        score = sum(1 for keyword in keywords if keyword in text_lower)
-        if score > best_score:
-            best_score = score
+        score = 0
+        for keyword in keywords:
+            if keyword in text_lower:
+                # Give higher score for longer phrase matches
+                score += len(keyword.split())
+        
+        if score > 0:
+            intent_scores[intent] = score
+    
+    # Apply priority ordering for ties
+    for intent in intent_priority:
+        if intent in intent_scores and intent_scores[intent] > best_score:
+            best_score = intent_scores[intent]
             best_intent = intent
     
-    confidence = min(best_score / 3.0, 1.0) if best_score > 0 else 0.1
+    # Improved confidence calculation
+    if best_score > 0:
+        confidence = min(best_score / 2.0, 1.0)
+        # Boost confidence for multi-word phrase matches
+        if best_score >= 2:
+            confidence = min(confidence + 0.2, 1.0)
+    else:
+        confidence = 0.1
+    
     return best_intent, confidence
 
 async def generate_farming_response(text: str, intent: str, language: str = "english") -> str:
