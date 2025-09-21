@@ -146,7 +146,7 @@ class IntelliSprayAPITester:
         
         # Start chat session
         success, response = self.make_request('POST', 'chat/start', 
-                                            {"farmer_id": self.farmer_id, "language": "english"})
+                                            params={"farmer_id": self.farmer_id, "language": "english"})
         
         if success and 'session_id' in response:
             self.session_id = response['session_id']
@@ -164,7 +164,7 @@ class IntelliSprayAPITester:
         
         for message in test_messages:
             success, response = self.make_request('POST', 'chat/send',
-                                                {"session_id": self.session_id, "message_text": message})
+                                                params={"session_id": self.session_id, "message_text": message})
             
             if success:
                 has_response = bool(response.get('text'))
